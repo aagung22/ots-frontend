@@ -13,25 +13,29 @@ export const useAuthStore = defineStore('auth', () => {
     const {
         register: apiRegister,
         login: apiLogin,
-        logout: apiLogout,
+        getUser,
         showError,
-        showSuccess,
-        getUserData
+        showSuccess
     } = useApi()
 
-    // ⭐ Fungsi untuk memuat ulang data user dari API
+    // ⭐ Fetch user dari API (pakai token)
     const fetchUser = async () => {
         try {
-            const res = await getUserData()
+            if (!token.value) return null
+
+            const res = await getUser(token.value)
             user.value = res.user
+
             localStorage.setItem("user", JSON.stringify(res.user))
             return res
+
         } catch (err) {
             console.error("FETCH USER ERROR:", err)
+            return null
         }
     }
 
-    // REGISTER (khusus user biasa)
+    // REGISTER
     const register = async (form) => {
         try {
             const res = await apiRegister(form)
@@ -43,7 +47,7 @@ export const useAuthStore = defineStore('auth', () => {
         }
     }
 
-    // LOGIN (khusus user saja)
+    // LOGIN
     const login = async (form) => {
         try {
             const res = await apiLogin(form)
@@ -57,24 +61,19 @@ export const useAuthStore = defineStore('auth', () => {
 
             showSuccess("Login berhasil!")
 
-            // ⭐ otomatis fetch data user terbaru dari API
+            // Optional: refresh data user
             await fetchUser()
 
             return res
+
         } catch (err) {
             showError(err.response?.data || "Login gagal")
             throw err
         }
     }
 
-    // LOGOUT
-    const logout = async () => {
-        try {
-            await apiLogout()
-        } catch (err) {
-            console.warn("LOGOUT FAILED", err)
-        }
-
+    // LOGOUT (manual, belum ada tak setting)
+    const logout = () => {
         user.value = null
         token.value = null
         isAuthenticated.value = false
@@ -87,9 +86,9 @@ export const useAuthStore = defineStore('auth', () => {
         user,
         token,
         isAuthenticated,
-        login,
         register,
+        login,
         logout,
-        fetchUser      // ⭐ di-return biar bisa dipanggil di component
+        fetchUser
     }
 })

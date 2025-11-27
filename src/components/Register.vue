@@ -79,7 +79,6 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useApi } from '../composables/useApi.js'
-// import { showSuccess, showError } from '../utils/sweetalert.js' // Sweetalert
 
 const router = useRouter()
 const { register, loading, showSuccess, showError } = useApi()
